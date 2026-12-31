@@ -1,0 +1,74 @@
+== G2 监督证据清单 · 2026-12-31 ==
+证据目录: ic27-tmp/g2-20261230/ (只读；未修改)
+
+-- 1) G2 脚本清单与 SHA-256 (9 脚本) --
+156e490f1efcfa2c7b2c32a62ca461034d166a43e622ce4d7605004350adcac1 *scripts/g2_build_input.py
+11a181927d4eb064c5fbd2072886af24f41cffa6c629216e7566f98be134bbc1 *scripts/g2_checkout.sh
+9b1c6aab8938f82bd41f83bf3faafd6103a68293e605077c1ee6ca5cbbaaf9fc *scripts/g2_checkout_verify.py
+d969fe364b222c38917246adbad75cc1342cd97bfd1ba2701eed9d2624b9dfdd *scripts/g2_leak_scan.py
+2a3c9628a4fe06f52ccdad02c4f51bd99ea753717bdedd7542277c6d9ad5b71e *scripts/g2_net_ext.sh
+c03d9fcfded5faddbd952de8219b4bb446ab744833c4c329f3c3148d6d784c8d *scripts/g2_net_proxy_tests.sh
+6589052a59b1e0c6bb78be5939da7b6cc370c466ba798e11b975f4a66d5ba313 *scripts/g2_net_restore.sh
+f11e3525e478863226b8c95247b773f33a705943814f0fd3d8e099309b13521b *scripts/g2_precheck.sh
+e133f8bbe1bdd2e19b13237d2f86ecf0e32deb5e01741ae05739cb5d3ef620fd *scripts/g2_snapshot_rules.sh
+
+-- 2) G2 脚本中监督组件关键字 grep (期望 0 命中) --
+grep_exit_code=1  (1 = no match / 0 matches)
+
+-- 3) 证据目录中监督组件文件名匹配 (期望 0 命中) --
+name_match_exit_code=1  (1 = no match / 0 matches)
+
+-- 4) 证据目录一级结构与监督相关文件 --
+apply_isolation.txt
+budget_samples.jsonl
+budget_state.json
+budget_summary.json
+g1-baseline-rules.txt
+precheck.txt
+rules_after_isolation.txt
+
+-- 5) 预算监控汇总 --
+{
+  "samples_count": 19,
+  "first_ts": "2026-12-30T22:33:53.277031+08:00",
+  "last_ts": "2026-12-30T22:35:27.988691+08:00",
+  "min_total_allocation_bytes": 2686646088,
+  "max_total_allocation_bytes": 2686646088,
+  "first_total": 2686646088,
+  "last_total": 2686646088,
+  "hard_cap": 20000000000,
+  "warning": 18000000000,
+  "any_warning": false,
+  "any_hard_limit": false,
+  "any_monitor_failed": false,
+  "all_ok": true
+}
+
+-- 6) 预算监控时间窗与关键证据时间戳 --
+[budget samples first/last]
+2026-12-30T22:33:53.277031+08:00 total= 2686646088
+2026-12-30T22:35:27.988691+08:00 total= 2686646088
+[key evidence mtimes]
+2026-12-30 22:29:20.159130600 +0800  00-precheck/precheck.txt
+2026-12-30 22:30:22.849225700 +0800  01-network/extension/proxy_stdout.txt
+2026-12-30 22:30:47.756884700 +0800  01-network/extension/failclosed_direct_rc.txt
+2026-12-30 22:34:01.700043100 +0800  02-checkout/proxy_stdout.txt
+2026-12-30 22:34:16.794193400 +0800  02-checkout/verify-summary.json
+2026-12-30 22:34:23.531492600 +0800  04-input-package/input-manifest.json
+2026-12-30 22:34:23.423964400 +0800  05-leak-check/leak-scan-pre-seal.json
+2026-12-30 22:35:20.964867400 +0800  06-isolation-check/rules_compare.json
+2026-12-30 22:35:34.652619000 +0800  06-isolation-check/isolation-verification.json
+2026-12-30 22:36:08.791886300 +0800  reports/G2-报告-20261230.md
+2026-12-30 22:36:18.103920900 +0800  05-leak-check/leak-scan-final.json
+2026-12-30 22:36:18.257064400 +0800  MANIFEST.sha256
+
+-- 7) G2 报告 §2 预检段落（原文摘录） --
+## 二、预检（`00-precheck/`）
+
+- 执行环境：WSL 专用发行版 `bench-pilot-disposable`（root）；Windows 会话 `is_admin=no`（G2 无需 Windows 管理员：全部操作在 WSL 发行版内与标准用户预算监控）。
+- 脚本完整性：`g1c_apply_isolation.sh` 644 B / sha256 `63eac81fe33e59e48a44d4b6318081b828aecccf04263e533b94f7bd99e9dcaa`；`g1c_allowlist_proxy.py` 6,505 B / sha256 `abfaea7a818f869fe2b0fd58aee027b2e2239115c2fc9d39d06e26b5140bb516`（与 G1 验收版本一致）。
+- Docker：`docker.service` / `docker.socket` / `containerd.service` = inactive + masked；无 dockerd/containerd 进程（未启动 Docker Engine）。
+- Git：2.43.0；隔离脚本已执行（rule 100 fwmark 0x1 → table 100；main 无默认路由；IPv6 仅 link-local；rp_filter=0/0）。
+- 预算监控：Windows 侧 `g1e_budget_monitor.py`（20,000,000,000 B 硬上限 / 18,000,000,000 B 预警 / 5s / NTFS 实际分配空间）在 checkout 重跑前启动并覆盖至输入包构建/泄漏检查阶段：**19 个样本**（22:33:53–22:35:27），总分配 2,686,646,088 B（12.8% 硬上限；全程恒定，无预警/无超限/无监控失败）。`00-precheck/budget_summary.json`。
+
+## 三、allowlist 扩展复验（`01-network/extension/`）
