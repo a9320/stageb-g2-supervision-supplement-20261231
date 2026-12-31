@@ -1,0 +1,15 @@
+{
+  "samples_count": 19,
+  "first_ts": "2026-12-30T22:33:53.277031+08:00",
+  "last_ts": "2026-12-30T22:35:27.988691+08:00",
+  "min_total_allocation_bytes": 2686646088,
+  "max_total_allocation_bytes": 2686646088,
+  "first_total": 2686646088,
+  "last_total": 2686646088,
+  "hard_cap": 20000000000,
+  "warning": 18000000000,
+  "any_warning": false,
+  "any_hard_limit": false,
+  "any_monitor_failed": false,
+  "all_ok": true
+}
